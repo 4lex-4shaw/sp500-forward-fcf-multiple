@@ -1,20 +1,25 @@
-"""Market capitalization per member and quarter-end: unadjusted close times as-reported shares.
+"""Market capitalization per member and quarter-end: the calendar quarter-end close times the most recent share
+count published on or before that date. "Published" means the SEC filing date of the 10-Q/10-K that states the count,
+so no count filed after the quarter-end is ever used (no lookahead). The same rule applies to every member and quarter.
 
-Share count, in order of preference:
-  1. dei:EntityCommonStockSharesOutstanding from the cover page nearest the quarter-end (within 100 days,
-     later cover dates first; if none, the last one within 200 days before), restated to the quarter-end
-     with the splits that fall between the count's filing date and the quarter-end.
-     For the latest close, the most recent count within 365 days.
-  2. us-gaap:WeightedAverageNumberOfSharesOutstandingBasic for the 3-month period ending nearest the
-     quarter-end (within 100 days, because 10-K filers report no separate fourth-quarter count), as first filed.
-  3. Weighted basic shares from the long-history files (which add up share classes and back out
-     net income / EPS where a filer reports no share row). Those files restate older counts for later
-     splits and record each restatement as "adjusted xN for split"; the script divides those back out.
-If the cover-page count is below 80% of the weighted count for the same quarter, the filer tagged only
-one share class on the cover, and the weighted count is used instead.
-Facts are merged across a company's current and predecessor SEC registrants.
+Share count candidates, each the most recent one filed on or before the quarter-end and filed within 200 days of it
+(365 days for the latest close):
+  1. dei:EntityCommonStockSharesOutstanding, the cover-page count (as of the cover date).
+  2. us-gaap:WeightedAverageNumberOfSharesOutstandingBasic for a 3-month period, as first filed.
+  3. Weighted basic shares from the long-history files, with the filing date looked up from the cited accession
+     number in EDGAR's filing index; later "adjusted xN for split" restatements are divided back out.
+Each candidate is restated to the quarter-end for splits between the count's filing date (a count is stated on the
+share basis in force when the filing was made) and the quarter-end. One count is chosen by choose() below.
+
+Companies with more than one class of common stock: when the most recent filing on or before the quarter-end lists
+more than one class on its cover (data/derived/cover_class_shares.csv, from s03c/s03e), the market cap is the sum over
+classes. A class with its own listed symbol in data/sources/share_class_conversions.csv is priced at its own close; any
+other class is priced at its as-converted equivalent: the conversion ratio in that file times the close of the index
+symbol. Visa's class B and C ratios are the rates Visa states in the same or an earlier filing
+(data/derived/visa_conversion_rates.csv, s03d). A class with no row in the conversions file is left out and logged.
+
 A member with no price or no share count gets no market cap and counts as uncovered.
-Output: data/derived/caps.csv
+Output: data/derived/caps.csv, data/derived/caps_multiclass_detail.csv
 """
 import csv, gzip, json, re, datetime as dt
 from collections import defaultdict
@@ -23,7 +28,18 @@ from config import DERIVED, CACHE, SOURCES, LH_DIR
 D = dt.date.fromisoformat
 
 
-def lh_shares(stem):
+ACC = re.compile(r"\d{10}-\d{2}-\d{6}")
+
+
+def accession_dates():
+    out = {}
+    for p in (CACHE / "submissions").glob("*.json"):
+        for f in json.load(open(p))["filings"]:
+            out[f[0]] = f[2]
+    return out
+
+
+def lh_shares(stem, acc_filed):
     p = LH_DIR / f"{stem}.json.gz"
     if not p.exists():
         return []
@@ -42,7 +58,10 @@ def lh_shares(stem):
         f = 1.0
         for n in re.findall(r"adjusted x([\d.]+) for split", s):
             f *= float(n)
-        out.append((end, v / f))
+        a = ACC.search(s)
+        filed = acc_filed.get(a.group(0)) if a else None
+        if filed:
+            out.append((end, v / f, filed))
     return out
 
 
@@ -126,33 +145,78 @@ def post_checks(out, comps, facts):
     return out
 
 
+def load_conversions():
+    conv = defaultdict(list)
+    for r in csv.DictReader(open(SOURCES / "share_class_conversions.csv")):
+        conv[r["company"]].append(r)
+    visa = defaultdict(list)   # class -> [(filed, as_of, rate)]
+    vp = DERIVED / "visa_conversion_rates.csv"
+    if vp.exists():
+        for r in csv.DictReader(open(vp)):
+            visa[r["class"]].append((r["filed"], r["as_of"], float(r["rate"])))
+    return conv, visa
+
+
+def class_rule(conv, comp, key, qd):
+    rows = [r for r in conv.get(comp, []) if (r["valid_from"] or "0") <= qd <= (r["valid_to"] or "9")]
+    for r in rows:
+        if r["class_key"] == key:
+            return r
+    for r in rows:
+        if r["class_key"] == "*":
+            return r
+    return None
+
+
+def visa_rate(visa, key, qd):
+    xs = [x for x in visa.get(key, []) if x[0] <= qd]
+    return max(xs)[2] if xs else None
+
+
 def main():
     comps = {r["company"]: r for r in csv.DictReader(open(DERIVED / "companies.csv"))}
     prices = list(csv.DictReader(open(DERIVED / "prices.csv")))
+    cls_px = {(p["date"], p["company"].split("|cls|")[0], p["symbol"]): p for p in prices if "|cls|" in p["company"] and p["close_unadjusted"]}
     alt_px = {(p["date"], p["company"][:-4]): p for p in prices if p["company"].endswith("|alt")}
-    prices = [p for p in prices if not p["company"].endswith("|alt")]
+    prices = [p for p in prices if "|" not in p["company"]]
+    # one price row per company and date: the row priced with the company's own symbol when there are two
+    best = {}
+    norm = lambda s: s.replace(".", "-").upper()
+    for p in prices:
+        k = (p["date"], p["company"])
+        if k not in best or (norm(p["symbol"]) == norm(p["company"]) and norm(best[k]["symbol"]) != norm(p["company"])) or (not best[k]["close_unadjusted"] and p["close_unadjusted"]):
+            best[k] = p
+    prices = list(best.values())
     splits = defaultdict(list)
     for r in csv.DictReader(open(DERIVED / "splits.csv")):
         splits[r["symbol"]].append((r["date"], float(r["ratio"])))
     ov = {r["company"]: r for r in csv.DictReader(open(SOURCES / "price_class_overrides.csv"))}
+    conv, visa = load_conversions()
+    acc_filed = accession_dates()
+    cover = defaultdict(lambda: defaultdict(list))   # cik -> accession -> rows
+    for r in csv.DictReader(open(DERIVED / "cover_class_shares.csv")):
+        if r["filed"]:
+            cover[int(r["cik"])][r["accession"]].append(r)
     cache = {}
 
     def facts(comp):
         if comp not in cache:
             c = comps.get(comp, {})
-            m = {"so": [], "wb": [], "pf": []}
+            m = {"so": [], "wb": [], "pf": [], "cov": []}
             for cik in (c.get("ciks") or c.get("cik") or "").split(";"):
                 if not cik:
                     continue
                 try:
                     e = json.load(open(CACHE / "companyfacts" / f"{int(cik)}.json"))
                 except FileNotFoundError:
-                    continue
-                for k in m:
+                    e = {"so": [], "wb": [], "pf": []}
+                for k in ("so", "wb", "pf"):
                     m[k] += e[k]
+                for accn, rs in cover.get(int(cik), {}).items():
+                    m["cov"].append((rs[0]["filed"], accn, rs))
             if ov.get(comp, {}).get("skip_dei_cover_shares") == "1":
                 m["so"] = []
-            m["lh"] = lh_shares(comp)
+            m["lh"] = lh_shares(comp, acc_filed)
             cache[comp] = m
         return cache[comp]
 
@@ -166,10 +230,10 @@ def main():
                 break
         return f
 
-    def restate(v, d, qd, syms):
-        return v / split_factor(syms, qd, d) if d > qd else v * split_factor(syms, d, qd)
+    def restate(v, basis, qd, syms):
+        return v * split_factor(syms, basis, qd) if basis <= qd else v / split_factor(syms, qd, basis)
 
-    out = []
+    out, mdetail, excluded_classes = [], [], defaultdict(set)
     for p in prices:
         comp = p["company"]
         c = comps.get(comp, {})
@@ -177,76 +241,94 @@ def main():
         qd = p["trade_date"] if latest else p["date"]
         row = {"date": p["date"], "trade_date": p["trade_date"], "company": comp, "symbol": p["symbol"],
                "close": p["close_unadjusted"], "price_source": p["source"], "shares": "", "shares_source": "",
-               "shares_date": "", "market_cap": "", "note": ""}
+               "shares_date": "", "shares_filed": "", "market_cap": "", "note": ""}
         if not c.get("cik") or not qd:
             out.append(row); continue
         e = facts(comp)
         syms = [comp.replace(".", "-"), p["symbol"].replace(".", "-")]
         q = D(qd)
-        # 1) cover page
+        maxage = 365 if latest else 200
+        ok = lambda filed: filed and filed <= qd and (q - D(filed)).days <= maxage
+        pxv = float(p["close_unadjusted"]) if p["close_unadjusted"] else None
+        # Multi-class: most recent cover with more than one class, filed on or before the quarter-end
+        covs = sorted(((f, a, rs) for f, a, rs in e["cov"] if ok(f)), key=lambda x: (x[0], x[1]))
+        if covs and len(covs[-1][2]) > 1 and comp in conv and pxv:
+            f, a, rs = covs[-1]
+            cap, econ, parts = 0.0, 0.0, []
+            for r in rs:
+                rule = class_rule(conv, comp, r["class_key"], qd)
+                n = restate(float(r["shares"]), f, qd, syms)  # a cover count is stated on the share basis in force on the filing date
+                if rule is None:
+                    excluded_classes[comp].add(r["class_key"]); parts.append(f"{r['class_key']}:excluded"); continue
+                ratio = visa_rate(visa, r["class_key"], qd) if rule["ratio"] == "visa_rate" else float(rule["ratio"])
+                if ratio is None:
+                    excluded_classes[comp].add(r["class_key"] + " (no rate filed yet)"); parts.append(f"{r['class_key']}:no rate"); continue
+                own = cls_px.get((p["date"], comp, rule["own_symbol"])) if rule["own_symbol"] else None
+                if own:
+                    v = n * float(own["close_unadjusted"]); how = f"own close {rule['own_symbol']}"
+                else:
+                    v = n * ratio * pxv; how = f"ratio {ratio:g} x {p['symbol']}"
+                cap += v; econ += n * ratio
+                parts.append(f"{r['class_key']}:{n:.0f} {how}")
+                mdetail.append({"date": p["date"], "company": comp, "accession": a, "filed": f, "class_key": r["class_key"], "class_label": r["class_label"],
+                                "shares": n, "ratio": ratio, "priced_with": how, "class_cap": v})
+            if cap >= 1e8:
+                row.update(shares=econ, shares_source="cover_classes_as_converted", shares_date=rs[0]["report_date"] or f, shares_filed=f,
+                           market_cap=cap, note="; ".join(parts))
+                out.append(row); continue
+        # 1) cover page (single class)
         byd = defaultdict(dict)
         for d, v, filed, form, accn in e["so"]:
-            byd[d].setdefault((filed or "", accn), set()).add(v)
-        dei = None
-        if latest:
-            rec = sorted(d for d in byd if 0 <= (q - D(d)).days <= 365)
-            if rec:
-                d = rec[-1]
-        else:
-            cands = sorted((0 if (D(d) - q).days >= -5 else 1, abs((D(d) - q).days), d) for d in byd if abs((D(d) - q).days) <= 100)
-            if not cands:  # some filers stop tagging the cover count; fall back to the last one within 200 days
-                cands = sorted((1, abs((D(d) - q).days), d) for d in byd if 0 < (q - D(d)).days <= 200)
-            d = cands[0][2] if cands else None
-            rec = [d] if d else []
-        if rec:
-            first = sorted(byd[d])[0]
-            v = sum(byd[d][first])
-            if v > 0:
-                # A count is stated on the share basis in force when the filing was made.
-                dei = (restate(v, max(d, first[0] or d), qd, syms), d)
-        # 2) weighted basic, first filed; 3) long history
-        win = (lambda d: 0 <= (q - D(d)).days <= 365) if latest else (lambda d: abs((D(d) - q).days) <= 100 or 0 < (q - D(d)).days <= 200)
-        wb = sorted((abs((D(d) - q).days), d, v, filed) for d, v, filed, *_ in e["wb"] if v and win(d))
-        lh = sorted((abs((D(d) - q).days), d, v) for d, v in e["lh"] if win(d))
+            if ok(filed):
+                byd[(filed, d)].setdefault(accn, set()).add(v)
         cands = []
-        if dei:
-            cands.append((dei[0], dei[1], "dei_cover_shares"))
+        if byd:
+            k = max(byd)
+            vals = byd[k][sorted(byd[k])[0]]
+            v = sum(vals)
+            if v > 0:
+                cands.append((restate(v, k[0], qd, syms), k[1], "dei_cover_shares", k[0]))  # basis: filing date
+        # 2) weighted basic, first filed; 3) long history
+        wb = sorted((filed, d, v) for d, v, filed, *_ in e["wb"] if v and ok(filed))
         if wb:
-            cands.append((restate(wb[0][2], max(wb[0][1], wb[0][3] or wb[0][1]), qd, syms), wb[0][1], "weighted_basic_first_filed"))
+            cands.append((restate(wb[-1][2], wb[-1][0], qd, syms), wb[-1][1], "weighted_basic_first_filed", wb[-1][0]))
+        lh = sorted((filed, d, v) for d, v, filed in e["lh"] if ok(filed))
         if lh:
-            basis = (D(lh[0][1]) + dt.timedelta(days=40)).isoformat()
-            cands.append((restate(lh[0][2], basis, qd, syms), lh[0][1], "long_history_weighted_basic"))
+            cands.append((restate(lh[-1][2], lh[-1][0], qd, syms), lh[-1][1], "long_history_weighted_basic", lh[-1][0]))
         # An S&P 500 member worth under $100 million at the quarter's close is a count tagged in
         # thousands or millions, not a real share count.
         # No US issuer has had 50 billion shares outstanding, so a larger count is a tagging scale error.
-        pxv = float(p["close_unadjusted"]) if p["close_unadjusted"] else None
-        cands = [c for c in cands if c[0] <= 5e10]
+        cands = [x for x in cands if x[0] <= 5e10]
         if pxv:
-            cands = [c for c in cands if c[0] * pxv >= 1e8]
+            cands = [x for x in cands if x[0] * pxv >= 1e8]
         # The long-history count usually copies the same XBRL fact as the weighted count; when the two agree
         # within 2% they are one source, not two votes.
-        w = [c for c in cands if c[2] == "weighted_basic_first_filed"]
+        w = [x for x in cands if x[2] == "weighted_basic_first_filed"]
         if w:
-            cands = [c for c in cands if not (c[2] == "long_history_weighted_basic" and abs(c[0] / w[0][0] - 1) < 0.02)]
+            cands = [x for x in cands if not (x[2] == "long_history_weighted_basic" and abs(x[0] / w[0][0] - 1) < 0.02)]
         pick = choose(cands)
-        shares = None
-        if pick:
-            shares = pick[0]; row.update(shares_source=pick[2], shares_date=pick[1])
-        px = p["close_unadjusted"]
-        if comp in ov:
+        if comp in ov and ov[comp]["alt_symbol"]:
+            # data/sources/price_class_overrides.csv: quarters without a multi-class cover are priced with the class the
+            # weighted count is stated in
             a = alt_px.get((p["date"], comp))
-            px = a["close_unadjusted"] if a else ""
-            row.update(symbol=ov[comp]["alt_symbol"], close=px)
-        if shares:
-            row["shares"] = shares
-            if px:
-                row["market_cap"] = float(px) * shares
+            pxv = float(a["close_unadjusted"]) if a and a["close_unadjusted"] else None
+            row.update(symbol=ov[comp]["alt_symbol"], close=pxv or "")
+        if pick:
+            row.update(shares=pick[0], shares_source=pick[2], shares_date=pick[1], shares_filed=pick[3])
+            if pxv:
+                row["market_cap"] = pxv * pick[0]
         out.append(row)
     out = post_checks(out, comps, facts)
     with open(DERIVED / "caps.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
+    if mdetail:
+        with open(DERIVED / "caps_multiclass_detail.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(mdetail[0])); w.writeheader(); w.writerows(mdetail)
+    late = sum(1 for r in out if r["shares_filed"] and r["shares_filed"] > (r["trade_date"] if r["date"] == "latest" else r["date"]))
     print("rows", len(out), "with cap", sum(1 for r in out if r["market_cap"]), "no price", sum(1 for r in out if not r["close"]),
-          "no shares", sum(1 for r in out if r["close"] and not r["shares"]))
+          "no shares", sum(1 for r in out if r["close"] and not r["shares"]), "counts filed after the quarter-end", late,
+          "multi-class rows", sum(1 for r in out if r["shares_source"] == "cover_classes_as_converted"))
+    print("classes left out (no conversion row):", {k: sorted(v) for k, v in excluded_classes.items()})
 
 
 if __name__ == "__main__":

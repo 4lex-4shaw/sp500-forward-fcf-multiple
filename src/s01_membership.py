@@ -6,6 +6,8 @@ Sources:
   data/sources/pitindex_ticker_renames_*.csv      ticker renames
   data/sources/ticker_aliases.csv                 share-class and rename aliases not in the file above
   data/sources/removed_since_2000.json            removal events resolved to SEC CIKs
+  data/sources/removal_cik_overrides.csv          CIKs for removals the file above leaves unresolved, and for ticker changes
+                                                  where a new registrant replaced the old one (PARA, MYL, WRK)
 Output: data/derived/membership.csv
 """
 import csv, json, glob, gzip, os, sys
@@ -46,10 +48,14 @@ def main():
 
     # Registrant tables
     lh_by_cik = defaultdict(list)
+    pred_file = defaultdict(list)
     for f in glob.glob(str(LH_DIR / "*.json.gz")):
         stem = os.path.basename(f)[:-8]
         d = json.load(gzip.open(f))
         lh_by_cik[int(d["cik"])].append(stem)
+        for e in d.get("entities") or []:   # predecessor registrants merged into a long-history file
+            if e.get("cik") and int(e["cik"]) != int(d["cik"]):
+                pred_file[int(e["cik"])].append(stem)
     cur_cik = {}
     for f in glob.glob(str(HIST_DIR / "*" / "history.json")):
         h = json.load(open(f))
@@ -62,6 +68,8 @@ def main():
     for e in rem["excluded"]:   # removed tickers whose registrant is a current member again
         if e.get("cik"):
             removal[e["ticker"]].append((e["date"], int(e["cik"])))
+    for r in csv.DictReader(open(SOURCES / "removal_cik_overrides.csv")):
+        removal[r["removal_ticker"]] = [x for x in removal[r["removal_ticker"]] if x[0] != r["removal_date"]] + [(r["removal_date"], int(r["cik"]))]
     alias, dated = {}, {}
     for r in csv.DictReader(open(one("pitindex_ticker_renames_*.csv"))):
         alias[r["old_ticker"]] = r["new_ticker"]
@@ -70,7 +78,7 @@ def main():
         alias[r["old_ticker"]] = r["new_ticker"]
 
     def stem_for(cik, ticker):
-        c = lh_by_cik.get(cik, [])
+        c = lh_by_cik.get(cik, []) or pred_file.get(cik, [])
         if not c:
             return ""
         if ticker in c:

@@ -1,0 +1,15 @@
+removal_ticker,removal_date,cik,pred_ciks,build_ticker,basis
+ACAS,2009-03-04,817473,,ACAS_817473,EDGAR cik-lookup-data name AMERICAN CAPITAL LTD
+DDR,2009-03-30,894315,,DDR_894315,EDGAR cik-lookup-data name DEVELOPERS DIVERSIFIED REALTY CORP
+CITGQ,2009-07-27,1171825,,CIT_1171825,EDGAR cik-lookup-data name CIT GROUP INC DEL
+SGP,2009-11-04,310158,,,EDGAR cik-lookup-data names SCHERING PLOUGH CORP and MERCK & CO INC: the registrant is the current member MRK
+ATGE,2012-10-01,730464,,DV_730464,EDGAR cik-lookup-data names DEVRY INC and ADTALEM GLOBAL EDUCATION INC
+RRD,2012-12-12,29669,,RRD_29669,EDGAR cik-lookup-data name DONNELLEY R R & SONS CO
+TMUS,2013-05-01,1283699,,,EDGAR cik-lookup-data name METROPCS COMMUNICATIONS INC: the registrant is the current member TMUS
+S,2013-07-09,101830,,,EDGAR cik-lookup-data name SPRINT NEXTEL CORP (model PCS_101830 exists)
+CCEP,2016-05-31,1491675,,,EDGAR cik-lookup-data name COCA-COLA ENTERPRISES INC (model CCE_1491675 exists)
+WYND,2018-05-31,1361658,,WYN_1361658,EDGAR cik-lookup-data names WYNDHAM WORLDWIDE CORP and TRAVEL & LEISURE CO
+PARA,2025-08-07,813828,,PARA_813828,EDGAR cik-lookup-data names CBS CORP / VIACOMCBS INC / PARAMOUNT GLOBAL: registrant replaced by Paramount Skydance (CIK 2041610) at the PARA to PSKY change
+MYL,2020-11-16,1623613,69499,MYL_1623613,EDGAR cik-lookup-data name MYLAN N.V.: registrant replaced by Viatris (CIK 1792044) at the MYL to VTRS change; predecessor Mylan Inc CIK 69499
+WRK,2024-07-05,1732845,1636023,WRK_1732845,EDGAR cik-lookup-data names WHISKEY HOLDCO INC and WESTROCK CO: registrant replaced by Smurfit Westrock (CIK 2005951) at the WRK to SW change; predecessor WestRock Co CIK 1636023
+BHGE,2017-07-03,808362,,BHI_808362,EDGAR cik-lookup-data name BAKER HUGHES INC: registrant replaced by Baker Hughes a GE company (CIK 1701605) at the 2017 merger with GE Oil & Gas; fja05680 lists the earlier spell under the later ticker BHGE

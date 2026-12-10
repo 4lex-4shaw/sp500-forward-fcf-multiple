@@ -6,8 +6,15 @@ from MASSIVE_ENV (default /home/box/secrets/massive.env) with keys MASSIVE_S3_AC
 MASSIVE_S3_SECRET_ACCESS_KEY, MASSIVE_S3_ENDPOINT and MASSIVE_S3_BUCKET.
 Before 2021-12-31: Yahoo Finance daily history through yfinance. Yahoo's Close is split adjusted, so the
 script multiplies it by every split after the date to recover the price that traded that day.
-Yahoo does not serve most delisted tickers, so many companies removed from the index before 2022
-have no price before 2022. They are reported as uncovered, never filled.
+Yahoo does not serve most delisted tickers. Where Yahoo has no close, the script uses the FINSABER
+reproduction dataset (huggingface.co/datasets/finsaber-team/FINSABER-reproduce,
+data/price/all_sp500_prices_2000_2024_delisted_include.csv, Apache-2.0), daily prices for 1,017 past and
+present S&P 500 symbols from 2000 to 2024 that include delisted companies. Its "close" column is the price
+that traded that day except where a later spin-off was adjusted into the history (for example T and J).
+It is used only for quarter-ends inside a company's own membership spell, and s05 checks every resulting
+market cap against the company's own dei:EntityPublicFloat.
+Extra share-class symbols listed in data/sources/share_class_conversions.csv (own_symbol column) are priced
+the same way as company|cls|SYMBOL rows.
 Output: data/derived/prices.csv (cached in cache/), data/derived/splits.csv
 """
 import csv, gzip, io, json, os, time, datetime as dt
@@ -57,6 +64,42 @@ def massive_day(c, b, date):
     return {}, None
 
 
+FINSABER_URL = ("https://huggingface.co/datasets/finsaber-team/FINSABER-reproduce/resolve/main/"
+                "data/price/all_sp500_prices_2000_2024_delisted_include.csv")
+
+
+def finsaber_load():
+    """{symbol: {date: close}} for trading days on or after the 20th of each quarter-end month, cached in
+    cache/finsaber/qend_close.json (the 265 MB source file is downloaded once to cache/finsaber/)."""
+    import urllib.request
+    d = CACHE / "finsaber"; d.mkdir(parents=True, exist_ok=True)
+    out = d / "qend_close.json"
+    if out.exists():
+        return json.load(open(out))
+    src = d / "all_sp500_prices_2000_2024_delisted_include.csv"
+    if not src.exists():
+        urllib.request.urlretrieve(FINSABER_URL, src)
+    res = defaultdict(dict)
+    with open(src) as f:
+        for r in csv.DictReader(f):
+            dd = r["date"][:10]
+            if dd[5:7] in ("03", "06", "09", "12") and dd[8:10] >= "20" and r["close"]:
+                res[r["symbol"]][dd] = float(r["close"])
+    json.dump(res, open(out, "w"))
+    return res
+
+
+def finsaber_close(fin, t, d):
+    lo = (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
+    for s in (t, t.replace(".", "-"), t.replace(".", ""), t.replace("-", ".")):
+        h = fin.get(s)
+        if h:
+            days = [x for x in h if lo <= x <= d]
+            if days:
+                return max(days), h[max(days)], s
+    return None
+
+
 def main():
     mem = list(csv.DictReader(open(DERIVED / "membership.csv")))
     comps = {r["company"]: r for r in csv.DictReader(open(DERIVED / "companies.csv"))}
@@ -73,9 +116,20 @@ def main():
             for d in list(need):
                 if any(c == o["company"] for c, _ in need[d]):
                     need[d].add((o["company"] + "|alt", o["alt_symbol"]))
+    conv = SOURCES / "share_class_conversions.csv"
+    if conv.exists():
+        for o in csv.DictReader(open(conv)):
+            if not o["own_symbol"]:
+                continue
+            for d in list(need):
+                if any(c == o["company"] for c, _ in need[d]) and (o["valid_from"] or "0") <= d <= (o["valid_to"] or "9"):
+                    need[d].add((o["company"] + "|cls|" + o["own_symbol"], o["own_symbol"]))
     # current snapshot: every current-model company at the latest trading day
     today = dt.date.today().isoformat()
     cur = [(k, k) for k, v in comps.items() if v["current_model"] == "1"]
+    if conv.exists():
+        cur += sorted({(o["company"] + "|cls|" + o["own_symbol"], o["own_symbol"]) for o in csv.DictReader(open(conv))
+                       if o["own_symbol"] and not o["valid_to"] and o["company"] in comps})
     rows = []
     c, b = massive_client()
     for date in sorted(d for d in need if d >= MASSIVE_FROM) + [today]:
@@ -119,13 +173,18 @@ def main():
     for s, h in hist.items():
         for d, r in h["splits"].items():
             split_rows.append({"symbol": s, "date": d, "ratio": r})
+    fin = finsaber_load()
     for d in early:
         for comp, t in sorted(need[d]):
             ysym = (comp if comps.get(comp, {}).get("current_model") == "1" else t).replace(".", "-")
             h = hist.get(ysym, {"close": {}, "splits": {}})
             days = [x for x in h["close"] if x <= d and x >= (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()]
             if not days:
-                rows.append({"date": d, "trade_date": "", "company": comp, "symbol": ysym, "close_unadjusted": "", "source": "missing"})
+                fs = finsaber_close(fin, t, d)
+                if fs:
+                    rows.append({"date": d, "trade_date": fs[0], "company": comp, "symbol": fs[2], "close_unadjusted": fs[1], "source": "finsaber"})
+                else:
+                    rows.append({"date": d, "trade_date": "", "company": comp, "symbol": ysym, "close_unadjusted": "", "source": "missing"})
                 continue
             day = max(days)
             f = 1.0

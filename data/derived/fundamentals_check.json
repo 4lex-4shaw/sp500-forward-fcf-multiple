@@ -617,6 +617,10 @@
    "2003-12-31"
   ]
  ],
+ "historical_workbooks_read": 556,
+ "historical_workbooks_found": 556,
+ "historical_vs_long_history_overlap": 22734,
+ "historical_vs_long_history_differ_over_1pct": 14,
  "overlap_quarters": 4957,
  "differ_over_5pct": 161,
  "examples": [

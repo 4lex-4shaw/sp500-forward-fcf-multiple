@@ -3,7 +3,8 @@
 Validation: data/sources/slickcharts_weights_*.csv holds the S&P 500 weights slickcharts.com published on
 2026-12-09 (float-adjusted, from S&P data). The script compares them with the weights implied by this
 repo's unadjusted market caps at the latest close.
-Chart: outputs/sp500_pfcf_chart.png
+Chart: outputs/sp500_pfcf_chart.png (daily series from outputs/sp500_pfcf_daily.csv; dashed where the forward
+FCF window includes model projections)
 """
 import csv, glob, json, statistics as st
 import datetime as dt
@@ -47,15 +48,17 @@ def chart():
     fwd = list(csv.DictReader(open(OUTPUTS / "sp500_efcf_forward.csv")))
     summ = json.load(open(OUTPUTS / "summary.json"))
     d = [dt.date.fromisoformat(r["quarter_end"]) for r in rows]
+    daily = list(csv.DictReader(open(OUTPUTS / "sp500_pfcf_daily.csv")))
+    dd = [dt.date.fromisoformat(r["date"]) for r in daily]
     fig, (ax, ax2) = plt.subplots(2, 1, figsize=(12, 8.5), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
     for key, color, lab in (("all", "#1f4e9c", "All members"), ("exfin", "#c0392b", "Ex-financials")):
-        y = [float(r[f"{key}_p_fcf_next4q"]) for r in rows]
-        real = [r["segment"] == "realized" for r in rows]
+        y = [float(r[f"{key}_p_fcf_next4q"]) for r in daily]
+        real = [r["segment"] == "realized" for r in daily]
         last_real = max(i for i, x in enumerate(real) if x)
-        ax.plot(d[: last_real + 1], y[: last_real + 1], color=color, lw=2, label=f"{lab}: P / next-4Q FCF (realized FCF)")
-        ax.plot(d[last_real:], y[last_real:], color=color, lw=2, ls="--", label=f"{lab}: next-4Q window includes model projections")
+        ax.plot(dd[: last_real + 1], y[: last_real + 1], color=color, lw=1.1, label=f"{lab}: daily P / next-4Q FCF (realized FCF)")
+        ax.plot(dd[last_real:], y[last_real:], color=color, lw=1.1, ls="--", label=f"{lab}: next-4Q window includes model projections")
         ty = [float(r[f"{key}_p_fcf_trailing4q"]) if r[f"{key}_p_fcf_trailing4q"] else None for r in rows]
-        ax.plot(d, ty, color=color, lw=0.9, alpha=0.35, label=f"{lab}: P / trailing-4Q FCF")
+        ax.plot(d, ty, color=color, lw=0.9, alpha=0.35, label=f"{lab}: P / trailing-4Q FCF (quarter-ends)")
         med = summ[key]["median_2010Q1_2026Q3"]
         ax.axhline(med, color=color, lw=0.8, ls=":", alpha=0.7)
         ax.text(d[0], med + 0.3, f"{lab} median {med:.1f}x", color=color, fontsize=8)
@@ -68,16 +71,17 @@ def chart():
     ax.scatter([], [], color="gray", marker="o", label=f"At {fwd[0]['as_of_close']} close: CY2027 eFCF")
     ax.scatter([], [], color="gray", marker="s", label="At same close: last four modeled quarters (2027Q4-2028Q3)")
     ax.set_ylabel("Market cap / FCF (x)")
-    ax.set_title("S&P 500 price to next-four-quarters free cash flow (FCF = operating cash flow - capex)")
+    ax.set_title("S&P 500 daily price to next-four-quarters free cash flow (FCF = operating cash flow minus capex)\nForward window rolls per company on each 10-Q/10-K filing date; market cap is quarter-end cap scaled by the S&P 500 index level", fontsize=10)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=7.5, loc="upper left", ncol=2)
     for key, color in (("all", "#1f4e9c"), ("exfin", "#c0392b")):
         ax2.plot(d, [100 * float(r[f"{key}_coverage_cap_share"]) for r in rows], color=color, lw=1.5)
         ax2.plot(d, [100 * float(r[f"{key}_est_coverage_of_index_cap"]) for r in rows], color=color, lw=1, ls=":")
-    ax2.set_ylabel("Coverage (%)")
-    ax2.set_ylim(50, 100)
+        ax2.plot(dd, [100 * float(r[f"{key}_projected_share_of_fcf"] or 0) for r in daily], color=color, lw=1, ls="--", alpha=0.8)
+    ax2.set_ylabel("Percent")
+    ax2.set_ylim(0, 100)
     ax2.grid(alpha=0.3)
-    ax2.text(d[0], 52, "Solid: covered share of members with a market cap. Dotted: estimated share of whole-index value (public float stands in for members without a price or share count).", fontsize=7)
+    ax2.text(d[0], 3, "Solid: covered share of members with a market cap (quarterly). Dotted: estimated share of whole-index value (quarterly). Dashed: daily share of the forward FCF that comes from model projections.", fontsize=7)
     ax2.xaxis.set_major_locator(mdates.YearLocator(2))
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     fig.tight_layout()
