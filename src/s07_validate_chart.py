@@ -71,7 +71,7 @@ def chart():
     ax.scatter([], [], color="gray", marker="o", label=f"At {fwd[0]['as_of_close']} close: CY2027 eFCF")
     ax.scatter([], [], color="gray", marker="s", label="At same close: last four modeled quarters (2027Q4-2028Q3)")
     ax.set_ylabel("Market cap / FCF (x)")
-    ax.set_title("S&P 500 daily price to next-four-quarters free cash flow (FCF = operating cash flow minus capex)\nForward window rolls per company on each 10-Q/10-K filing date; market cap is quarter-end cap scaled by the S&P 500 index level", fontsize=10)
+    ax.set_title("S&P 500 daily price to next-four-quarters free cash flow (FCF = operating cash flow minus capex)\nForward window rolls per company on each 10-Q/10-K filing date; market cap is each member's own daily close times its latest filed share count", fontsize=10)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=7.5, loc="upper left", ncol=2)
     for key, color in (("all", "#1f4e9c"), ("exfin", "#c0392b")):

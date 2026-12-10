@@ -17,7 +17,9 @@ $PY s03a_submissions.py
 $PY s03c_cover_classes.py
 $PY s03d_visa_rates.py
 $PY s03e_cover_parse.py
+$PY s04c_tiingo.py
 $PY s04_prices.py
+$PY s04d_massive_daily.py
 $PY s04b_splits.py
 $PY s05_caps.py
 $PY s06_compute.py > /dev/null

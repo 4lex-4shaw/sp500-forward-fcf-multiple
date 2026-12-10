@@ -1,16 +1,16 @@
 # Results (latest close 2026-12-09)
 
-The chart is daily: each member's forward window is the four fiscal quarters after its latest 10-Q or 10-K filed by that day, and the market cap is the quarter-end covered cap scaled by the S&P 500 index level. The quarterly table below uses calendar quarters (t+1 to t+4) at quarter-end closes. Daily rows: outputs/sp500_pfcf_daily.csv.
+The chart is daily: each member's market cap is its own close times the latest share count filed by that day, and its forward window is the four fiscal quarters after its latest 10-Q or 10-K filed by that day. The quarterly table below uses calendar quarters (t+1 to t+4) at quarter-end closes. Daily rows: outputs/sp500_pfcf_daily.csv.
 
 ## All members
 
 - Median P / next-4Q FCF, 2010 Q1 to 2026 Q3: 19.2x.
-- Low: 12.1x at 2010Q2. High: 29.6x at 2024Q2.
+- Low: 12.0x at 2010Q2. High: 29.6x at 2024Q2.
 - 2026Q3 quarter-end: 26.3x, with 100.0% of the forward FCF from model projections.
-- Covered share of members with a market cap: 80.7% to 95.5%, median 85.8%.
-- Estimated covered share of whole-index value: 77.3% to 95.5%, median 85.1%.
+- Covered share of members with a market cap: 81.0% to 95.5%, median 85.8%.
+- Estimated covered share of whole-index value: 78.4% to 95.5%, median 85.1%.
 
-- Daily series (4,200 trading days, 2010-03-31 to 2026-12-09): latest 25.0x with 100.0% of forward FCF from model projections; median 19.7x; low 11.8x on 2011-10-03; high 32.0x on 2024-10-14.
+- Daily series (4,200 trading days, 2010-03-31 to 2026-12-09): latest 25.0x with 100.0% of forward FCF from model projections; median 19.7x; low 11.8x on 2011-10-03; high 31.9x on 2024-10-14. Share of covered daily market cap from the index-scaled fallback: 0.28% over all days (0.52% before 2022, 0.06% from 2022), at most 4.3% on one day (2011-03-22).
 
 | Window at latest close | eFCF ($bn) | Covered market cap ($tn) | P/eFCF | Covered share of capped members | Members covered |
 |---|---|---|---|---|---|
@@ -21,13 +21,13 @@ Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 29.8x.
 
 ## Ex-financials
 
-- Median P / next-4Q FCF, 2010 Q1 to 2026 Q3: 20.4x.
+- Median P / next-4Q FCF, 2010 Q1 to 2026 Q3: 20.3x.
 - Low: 12.1x at 2010Q2. High: 30.8x at 2021Q4.
 - 2026Q3 quarter-end: 25.9x, with 100.0% of the forward FCF from model projections.
 - Covered share of members with a market cap: 87.5% to 98.8%, median 91.0%.
-- Estimated covered share of whole-index value: 83.6% to 98.8%, median 89.3%.
+- Estimated covered share of whole-index value: 85.8% to 98.8%, median 89.8%.
 
-- Daily series (4,200 trading days, 2010-03-31 to 2026-12-09): latest 24.6x with 100.0% of forward FCF from model projections; median 20.8x; low 12.4x on 2010-08-26; high 31.7x on 2024-10-18.
+- Daily series (4,200 trading days, 2010-03-31 to 2026-12-09): latest 24.2x with 100.0% of forward FCF from model projections; median 20.8x; low 12.4x on 2010-07-02; high 31.6x on 2024-10-14. Share of covered daily market cap from the index-scaled fallback: 0.05% over all days (0.04% before 2022, 0.05% from 2022), at most 2.5% on one day (2022-06-28).
 
 | Window at latest close | eFCF ($bn) | Covered market cap ($tn) | P/eFCF | Covered share of capped members | Members covered |
 |---|---|---|---|---|---|
@@ -38,60 +38,60 @@ Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 31.6x.
 
 ## Validation
 
-- Market cap against each filer's own dei:EntityPublicFloat at the nearest quarter-end: 8,802 checks, median ratio 1.012, 96.9% between 0.8 and 2.0 (float excludes affiliates' shares, so the ratio sits at or above 1). Rows: data/derived/validation_public_float.csv.
+- Market cap against each filer's own dei:EntityPublicFloat at the nearest quarter-end: 8,887 checks, median ratio 1.012, 96.8% between 0.8 and 2.0 (float excludes affiliates' shares, so the ratio sits at or above 1). Rows: data/derived/validation_public_float.csv.
 - Latest-close weights against the weights slickcharts.com published on 2026-12-09: 100 of the top 100 members have a cap here; the median ratio of this repo's weight to the published weight is 1.005, and 100.0% of them sit within 10% of that median. Members with no cap here hold 0.15% of published weight; the largest are HONA (0.08%), VYLR (0.07%).
 
 ## Quarterly series
 
 | Quarter | All P/next-4Q | Ex-fin P/next-4Q | All trailing | Projected share of forward FCF | Covered share (all) |
 |---|---|---|---|---|---|
-| 2010Q1 | 13.7x | 14.1x | 13.8x | 0.0% | 80.7% |
-| 2010Q2 | 12.1x | 12.1x | 11.8x | 0.0% | 83.3% |
-| 2010Q3 | 12.2x | 13.1x | 13.7x | 0.0% | 83.9% |
-| 2010Q4 | 13.2x | 14.5x | 14.1x | 0.0% | 83.9% |
-| 2011Q1 | 13.7x | 15.3x | 16.0x | 0.0% | 82.8% |
-| 2011Q2 | 14.2x | 15.5x | 15.5x | 0.0% | 84.0% |
-| 2011Q3 | 12.9x | 14.0x | 12.0x | 0.0% | 84.4% |
-| 2011Q4 | 14.3x | 15.0x | 13.1x | 0.0% | 84.7% |
-| 2012Q1 | 16.0x | 17.1x | 14.4x | 0.0% | 84.1% |
-| 2012Q2 | 14.8x | 16.6x | 14.4x | 0.0% | 84.6% |
-| 2012Q3 | 14.8x | 16.9x | 16.1x | 0.0% | 85.8% |
-| 2012Q4 | 14.4x | 16.0x | 15.8x | 0.0% | 85.5% |
-| 2013Q1 | 15.7x | 16.9x | 17.2x | 0.0% | 85.4% |
-| 2013Q2 | 16.5x | 17.0x | 16.8x | 0.0% | 85.1% |
-| 2013Q3 | 17.5x | 17.6x | 16.9x | 0.0% | 85.3% |
-| 2013Q4 | 18.4x | 19.6x | 18.4x | 0.0% | 86.4% |
-| 2014Q1 | 18.9x | 20.2x | 18.5x | 0.0% | 85.8% |
-| 2014Q2 | 19.0x | 20.4x | 19.8x | 0.0% | 85.7% |
-| 2014Q3 | 18.4x | 20.4x | 20.3x | 0.0% | 85.9% |
-| 2014Q4 | 19.2x | 20.5x | 20.0x | 0.0% | 86.1% |
-| 2015Q1 | 19.2x | 20.5x | 20.8x | 0.0% | 86.3% |
-| 2015Q2 | 18.8x | 20.6x | 19.9x | 0.0% | 85.9% |
-| 2015Q3 | 17.4x | 18.4x | 17.9x | 0.0% | 86.0% |
-| 2015Q4 | 17.8x | 19.5x | 18.8x | 0.0% | 86.1% |
-| 2016Q1 | 17.4x | 19.0x | 19.0x | 0.0% | 86.9% |
-| 2016Q2 | 18.2x | 18.7x | 19.0x | 0.0% | 85.2% |
-| 2016Q3 | 17.8x | 18.8x | 19.5x | 0.0% | 84.3% |
-| 2016Q4 | 18.3x | 18.3x | 19.1x | 0.0% | 83.4% |
-| 2017Q1 | 19.2x | 19.3x | 19.6x | 0.0% | 83.7% |
-| 2017Q2 | 18.4x | 19.4x | 20.6x | 0.0% | 85.4% |
+| 2010Q1 | 13.6x | 14.0x | 13.8x | 0.0% | 81.0% |
+| 2010Q2 | 12.0x | 12.1x | 11.8x | 0.0% | 83.6% |
+| 2010Q3 | 12.2x | 13.0x | 13.7x | 0.0% | 84.2% |
+| 2010Q4 | 13.2x | 14.5x | 14.1x | 0.0% | 84.2% |
+| 2011Q1 | 13.8x | 15.3x | 16.0x | 0.0% | 83.1% |
+| 2011Q2 | 14.2x | 15.5x | 15.5x | 0.0% | 84.3% |
+| 2011Q3 | 12.9x | 14.0x | 12.0x | 0.0% | 84.6% |
+| 2011Q4 | 14.3x | 15.0x | 13.1x | 0.0% | 84.8% |
+| 2012Q1 | 16.0x | 17.1x | 14.5x | 0.0% | 84.4% |
+| 2012Q2 | 14.7x | 16.4x | 14.5x | 0.0% | 84.9% |
+| 2012Q3 | 14.8x | 16.8x | 16.1x | 0.0% | 85.9% |
+| 2012Q4 | 14.3x | 15.8x | 15.8x | 0.0% | 85.7% |
+| 2013Q1 | 15.6x | 16.8x | 17.1x | 0.0% | 85.4% |
+| 2013Q2 | 16.5x | 16.9x | 16.7x | 0.0% | 85.1% |
+| 2013Q3 | 17.4x | 17.5x | 16.8x | 0.0% | 85.3% |
+| 2013Q4 | 18.4x | 19.5x | 18.2x | 0.0% | 86.6% |
+| 2014Q1 | 18.9x | 20.1x | 18.3x | 0.0% | 85.7% |
+| 2014Q2 | 19.0x | 20.3x | 19.8x | 0.0% | 85.7% |
+| 2014Q3 | 18.4x | 20.3x | 20.2x | 0.0% | 85.9% |
+| 2014Q4 | 19.1x | 20.4x | 20.0x | 0.0% | 85.9% |
+| 2015Q1 | 19.2x | 20.4x | 20.7x | 0.0% | 86.3% |
+| 2015Q2 | 18.7x | 20.4x | 19.8x | 0.0% | 85.9% |
+| 2015Q3 | 17.4x | 18.4x | 17.8x | 0.0% | 85.7% |
+| 2015Q4 | 17.8x | 19.5x | 18.7x | 0.0% | 85.9% |
+| 2016Q1 | 17.3x | 19.0x | 18.9x | 0.0% | 86.7% |
+| 2016Q2 | 18.2x | 18.7x | 18.9x | 0.0% | 85.1% |
+| 2016Q3 | 17.8x | 18.8x | 19.4x | 0.0% | 84.4% |
+| 2016Q4 | 18.4x | 18.4x | 19.1x | 0.0% | 83.5% |
+| 2017Q1 | 19.3x | 19.4x | 19.6x | 0.0% | 83.8% |
+| 2017Q2 | 18.5x | 19.5x | 20.7x | 0.0% | 85.5% |
 | 2017Q3 | 18.5x | 19.3x | 20.5x | 0.0% | 86.1% |
 | 2017Q4 | 18.7x | 20.3x | 21.9x | 0.0% | 85.6% |
 | 2018Q1 | 20.0x | 20.0x | 21.2x | 0.0% | 85.8% |
 | 2018Q2 | 20.4x | 20.2x | 20.7x | 0.0% | 86.0% |
-| 2018Q3 | 22.0x | 21.7x | 21.6x | 0.0% | 86.0% |
-| 2018Q4 | 17.7x | 18.1x | 17.5x | 0.0% | 85.4% |
+| 2018Q3 | 22.0x | 21.7x | 21.6x | 0.0% | 85.9% |
+| 2018Q4 | 17.6x | 18.1x | 17.5x | 0.0% | 85.4% |
 | 2019Q1 | 20.1x | 21.1x | 21.5x | 0.0% | 85.0% |
 | 2019Q2 | 20.1x | 20.7x | 22.1x | 0.0% | 85.2% |
-| 2019Q3 | 20.0x | 20.5x | 22.3x | 0.0% | 85.6% |
-| 2019Q4 | 22.1x | 21.9x | 22.7x | 0.0% | 86.0% |
-| 2020Q1 | 15.7x | 16.4x | 18.6x | 0.0% | 87.0% |
+| 2019Q3 | 19.9x | 20.5x | 22.3x | 0.0% | 85.6% |
+| 2019Q4 | 22.0x | 21.8x | 22.7x | 0.0% | 86.0% |
+| 2020Q1 | 15.6x | 16.4x | 18.6x | 0.0% | 87.0% |
 | 2020Q2 | 18.0x | 19.2x | 21.8x | 0.0% | 87.8% |
-| 2020Q3 | 19.3x | 20.3x | 23.5x | 0.0% | 88.5% |
+| 2020Q3 | 19.3x | 20.2x | 23.5x | 0.0% | 88.5% |
 | 2020Q4 | 21.5x | 22.6x | 27.0x | 0.0% | 89.4% |
-| 2021Q1 | 23.4x | 24.1x | 24.8x | 0.0% | 86.0% |
+| 2021Q1 | 23.4x | 24.1x | 24.8x | 0.0% | 86.1% |
 | 2021Q2 | 25.5x | 26.8x | 25.4x | 0.0% | 85.9% |
-| 2021Q3 | 24.9x | 26.7x | 24.6x | 0.0% | 85.7% |
+| 2021Q3 | 24.9x | 26.7x | 24.6x | 0.0% | 85.6% |
 | 2021Q4 | 28.3x | 30.8x | 26.8x | 0.0% | 85.5% |
 | 2022Q1 | 25.9x | 28.2x | 26.0x | 0.0% | 85.1% |
 | 2022Q2 | 21.9x | 22.4x | 21.8x | 0.0% | 84.7% |

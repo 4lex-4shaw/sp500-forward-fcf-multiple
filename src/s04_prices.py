@@ -13,6 +13,9 @@ present S&P 500 symbols from 2000 to 2024 that include delisted companies. Its "
 that traded that day except where a later spin-off was adjusted into the history (for example T and J).
 It is used only for quarter-ends inside a company's own membership spell, and s05 checks every resulting
 market cap against the company's own dei:EntityPublicFloat.
+Tiingo (src/s04c_tiingo.py) supplies closes for the members that still have none before 2022, and for removed
+companies whose Yahoo prices failed the public float check; where cache/tiingo/resolved.json resolves a
+company and symbol to a Tiingo permaTicker, its close takes priority before 2022.
 Extra share-class symbols listed in data/sources/share_class_conversions.csv (own_symbol column) are priced
 the same way as company|cls|SYMBOL rows.
 Output: data/derived/prices.csv (cached in cache/), data/derived/splits.csv
@@ -174,8 +177,23 @@ def main():
         for d, r in h["splits"].items():
             split_rows.append({"symbol": s, "date": d, "ratio": r})
     fin = finsaber_load()
+    tres_p = CACHE / "tiingo" / "resolved.json"
+    tres = json.load(open(tres_p)) if tres_p.exists() else {}
+    tpx = {}
+    for k, v in tres.items():
+        pp = CACHE / "tiingo" / "prices" / f"{v['permaTicker']}.json" if v.get("permaTicker") else None
+        if pp and pp.exists():
+            tpx[k] = {r["date"][:10]: float(r["close"]) for r in (json.load(open(pp)) or [])}
     for d in early:
         for comp, t in sorted(need[d]):
+            ysym0 = (comp if comps.get(comp, {}).get("current_model") == "1" else t).replace(".", "-")
+            tk = tpx.get(f"{comp}|{ysym0}") or tpx.get(f"{comp}|{t}")
+            if tk:
+                lo = (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
+                tds = [x for x in tk if lo <= x <= d]
+                if tds:
+                    rows.append({"date": d, "trade_date": max(tds), "company": comp, "symbol": t, "close_unadjusted": tk[max(tds)], "source": "tiingo"})
+                    continue
             ysym = (comp if comps.get(comp, {}).get("current_model") == "1" else t).replace(".", "-")
             h = hist.get(ysym, {"close": {}, "splits": {}})
             days = [x for x in h["close"] if x <= d and x >= (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()]

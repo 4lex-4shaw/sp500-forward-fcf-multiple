@@ -27,7 +27,7 @@ def main():
     v = json.load(open(OUTPUTS / "validation_current_weights.json"))
     rows = list(csv.DictReader(open(OUTPUTS / "sp500_pfcf_quarterly.csv")))
     L = [f"# Results (latest close {s['as_of_close']})", "",
-         "The chart is daily: each member's forward window is the four fiscal quarters after its latest 10-Q or 10-K filed by that day, and the market cap is the quarter-end covered cap scaled by the S&P 500 index level. The quarterly table below uses calendar quarters (t+1 to t+4) at quarter-end closes. Daily rows: outputs/sp500_pfcf_daily.csv.", ""]
+         "The chart is daily: each member's market cap is its own close times the latest share count filed by that day, and its forward window is the four fiscal quarters after its latest 10-Q or 10-K filed by that day. The quarterly table below uses calendar quarters (t+1 to t+4) at quarter-end closes. Daily rows: outputs/sp500_pfcf_daily.csv.", ""]
     for key, name in (("all", "All members"), ("exfin", "Ex-financials")):
         x = s[key]
         L += [f"## {name}", "",
@@ -38,7 +38,7 @@ def main():
               f"- Estimated covered share of whole-index value: {pct(x['est_coverage_of_index_cap_min_median_max'][0])} to {pct(x['est_coverage_of_index_cap_min_median_max'][2])}, median {pct(x['est_coverage_of_index_cap_min_median_max'][1])}.", ""]
         dl = x.get("daily")
         if dl:
-            L += [f"- Daily series ({dl['n_days']:,} trading days, {dl['first']} to {dl['last'][0]}): latest {f1(dl['last'][1])} with {pct(dl['last'][2] or 0)} of forward FCF from model projections; median {f1(dl['median'])}; low {f1(dl['min'][1])} on {dl['min'][0]}; high {f1(dl['max'][1])} on {dl['max'][0]}.", ""]
+            L += [f"- Daily series ({dl['n_days']:,} trading days, {dl['first']} to {dl['last'][0]}): latest {f1(dl['last'][1])} with {pct(dl['last'][2] or 0)} of forward FCF from model projections; median {f1(dl['median'])}; low {f1(dl['min'][1])} on {dl['min'][0]}; high {f1(dl['max'][1])} on {dl['max'][0]}. Share of covered daily market cap from the index-scaled fallback: {100 * dl['fallback_share_of_cap_all_days']:.2f}% over all days ({100 * dl['fallback_share_of_cap_before_2022']:.2f}% before 2022, {100 * dl['fallback_share_of_cap_from_2022']:.2f}% from 2022), at most {100 * float(dl['fallback_share_of_cap_max_day'][1]):.1f}% on one day ({dl['fallback_share_of_cap_max_day'][0]}).", ""]
         L += ["| Window at latest close | eFCF ($bn) | Covered market cap ($tn) | P/eFCF | Covered share of capped members | Members covered |", "|---|---|---|---|---|---|"]
         for w, y in x["at_latest_close"].items():
             L.append(f"| {w} | {y['efcf_bn']:,.0f} | {y['covered_cap_tn']:.1f} | {f1(y['p_fcf'])} | {pct(y['coverage_cap_share'])} | {y['members_covered']} |")
