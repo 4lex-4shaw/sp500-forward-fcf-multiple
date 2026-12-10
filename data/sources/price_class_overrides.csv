@@ -1,0 +1,2 @@
+company,alt_symbol,skip_dei_cover_shares,reason
+BRK.B,BRK.A,1,"Berkshire Hathaway reports weighted average shares in Class A equivalents and its cover-page count covers Class A only, so its share counts are priced with the Class A close (BRK.A) and the cover-page count is not used."
