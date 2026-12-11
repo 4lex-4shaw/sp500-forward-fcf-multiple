@@ -1,4 +1,4 @@
-# Results (latest close 2026-12-09)
+# Results (latest close 2026-12-10)
 
 The chart is daily: each member's market cap is its own close times the latest share count filed by that day, and its forward window is the four fiscal quarters after its latest 10-Q or 10-K filed by that day. The quarterly table below uses calendar quarters (t+1 to t+4) at quarter-end closes. Daily rows: outputs/sp500_pfcf_daily.csv.
 
@@ -10,14 +10,14 @@ The chart is daily: each member's market cap is its own close times the latest s
 - Covered share of members with a market cap: 81.1% to 95.5%, median 85.8%.
 - Estimated covered share of whole-index value: 79.3% to 95.5%, median 85.5%.
 
-- Daily series (4,200 trading days, 2010-03-31 to 2026-12-09): latest 25.0x with 100.0% of forward FCF from model projections; median 19.8x; low 11.8x on 2011-10-03; high 31.9x on 2024-10-14. Share of covered daily market cap from the index-scaled fallback: 0.31% over all days (0.58% before 2022, 0.06% from 2022), at most 4.4% on one day (2011-08-04).
+- Daily series (4,201 trading days, 2010-03-31 to 2026-12-10): latest 24.3x with 100.0% of forward FCF from model projections; median 19.8x; low 11.8x on 2011-10-03; high 31.9x on 2024-10-14. Share of covered daily market cap from the index-scaled fallback: 0.31% over all days (0.58% before 2022, 0.07% from 2022), at most 4.4% on one day (2011-08-04).
 
 | Window at latest close | eFCF ($bn) | Covered market cap ($tn) | P/eFCF | Covered share of capped members | Members covered |
 |---|---|---|---|---|---|
-| CY2027 (2027Q1-2027Q4) | 2,791 | 62.3 | 22.3x | 94.8% | 472 |
-| Last four modeled quarters (2027Q4-2028Q3) | 3,006 | 59.3 | 19.7x | 90.3% | 439 |
+| CY2027 (2027Q1-2027Q4) | 2,791 | 60.5 | 21.7x | 94.8% | 472 |
+| Last four modeled quarters (2027Q4-2028Q3) | 3,006 | 57.6 | 19.2x | 90.2% | 439 |
 
-Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 29.8x.
+Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 29.0x.
 
 ## Ex-financials
 
@@ -27,18 +27,18 @@ Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 29.8x.
 - Covered share of members with a market cap: 87.5% to 98.8%, median 90.9%.
 - Estimated covered share of whole-index value: 86.7% to 98.8%, median 90.3%.
 
-- Daily series (4,200 trading days, 2010-03-31 to 2026-12-09): latest 24.2x with 100.0% of forward FCF from model projections; median 20.8x; low 12.4x on 2010-07-02; high 31.6x on 2024-10-14. Share of covered daily market cap from the index-scaled fallback: 0.08% over all days (0.11% before 2022, 0.05% from 2022), at most 2.5% on one day (2011-03-22).
+- Daily series (4,201 trading days, 2010-03-31 to 2026-12-10): latest 23.5x with 100.0% of forward FCF from model projections; median 20.8x; low 12.4x on 2010-07-02; high 31.6x on 2024-10-14. Share of covered daily market cap from the index-scaled fallback: 0.08% over all days (0.11% before 2022, 0.06% from 2022), at most 2.5% on one day (2011-03-22).
 
 | Window at latest close | eFCF ($bn) | Covered market cap ($tn) | P/eFCF | Covered share of capped members | Members covered |
 |---|---|---|---|---|---|
-| CY2027 (2027Q1-2027Q4) | 2,465 | 56.6 | 23.0x | 98.9% | 415 |
-| Last four modeled quarters (2027Q4-2028Q3) | 2,645 | 53.6 | 20.3x | 93.7% | 382 |
+| CY2027 (2027Q1-2027Q4) | 2,465 | 54.9 | 22.3x | 98.8% | 415 |
+| Last four modeled quarters (2027Q4-2028Q3) | 2,645 | 52.0 | 19.7x | 93.6% | 382 |
 
-Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 31.6x.
+Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 30.6x.
 
 ## Validation
 
-- Market cap against each filer's own dei:EntityPublicFloat at the nearest quarter-end: 8,964 checks, median ratio 1.012, 96.8% between 0.8 and 2.0 (float excludes affiliates' shares, so the ratio sits at or above 1). Rows: data/derived/validation_public_float.csv.
+- Market cap against each filer's own dei:EntityPublicFloat at the nearest quarter-end: 8,965 checks, median ratio 1.012, 96.8% between 0.8 and 2.0 (float excludes affiliates' shares, so the ratio sits at or above 1). Rows: data/derived/validation_public_float.csv.
 - Latest-close weights against the weights slickcharts.com published on 2026-12-09: 100 of the top 100 members have a cap here; the median ratio of this repo's weight to the published weight is 1.005, and 100.0% of them sit within 10% of that median. Members with no cap here hold 0.15% of published weight; the largest are HONA (0.08%), VYLR (0.07%).
 
 ## Quarterly series
@@ -108,7 +108,7 @@ Trailing-4Q P/FCF at the latest close (2025 Q4 to 2026 Q3 FCF): 31.6x.
 | 2025Q1 | 25.5x | 26.4x | 29.7x | 0.0% | 94.7% |
 | 2025Q2 | 25.8x | 26.8x | 33.4x | 0.1% | 94.8% |
 | 2025Q3 | 27.6x | 29.1x | 33.1x | 1.2% | 95.0% |
-| 2025Q4 | 29.1x | 28.6x | 32.5x | 23.2% | 93.7% |
+| 2025Q4 | 29.1x | 28.7x | 32.5x | 23.2% | 93.7% |
 | 2026Q1 | 25.2x | 25.0x | 29.5x | 48.3% | 93.8% |
 | 2026Q2 | 27.3x | 27.1x | 31.2x | 76.3% | 94.2% |
 | 2026Q3 | 26.3x | 25.9x | 31.5x | 100.0% | 94.9% |
