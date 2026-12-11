@@ -32,7 +32,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2010-03-15,BDK,12355,BDK_12355,1,1,0,finsaber
 2010-04-29,BJS,864328,BJS_864328,2,2,1,finsaber
 2010-06-28,XTO,868809,XTO_868809,2,2,0,finsaber
-2010-07-01,STR,751652,STR_751652,3,0,3,missing
+2010-07-01,STR,751652,STR_751652,3,3,3,tiingo
 2010-07-15,MIL,66479,MIL_66479,3,3,2,finsaber
 2010-08-27,SII,721083,SII_721083,3,3,3,finsaber;yahoo_split_unadjusted
 2010-11-17,PTV,1089976,PTV_1089976,4,4,1,finsaber
@@ -66,7 +66,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2012-05-22,MMI,1495569,MMI_1495569,5,0,5,missing
 2012-05-25,EP,1066107,EP_1066107,10,0,10,yahoo_split_unadjusted
 2012-06-05,NVLS,836106,NVLS_836106,10,10,10,finsaber
-2012-06-29,HSH,23666,HSH_23666,10,0,10,missing
+2012-06-29,HSH,23666,HSH_23666,10,10,10,tiingo
 2012-07-02,PGN,1094093,PGN_1094093,11,0,11,missing
 2012-07-27,GR,42542,GR_42542,11,11,10,finsaber
 2012-09-05,SHLD,1310067,SHLD_1310067,11,0,11,missing
@@ -84,7 +84,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2013-06-07,HNZ,46640,HNZ_46640,14,14,3,finsaber
 2013-06-24,FHN,36966,FHN_36966,14,12,14,yahoo_split_unadjusted
 2013-07-01,APOL,929887,APOL_929887,15,15,15,finsaber
-2013-07-09,S,101830,PCS_101830,15,0,4,missing
+2013-07-09,S,101830,PCS_101830,15,12,4,tiingo
 2013-09-11,BMC,835729,BMC_835729,15,15,15,finsaber
 2013-09-23,LDOS,1571123,LDOS_1571123,15,0,1,yahoo_split_unadjusted
 2013-10-29,DELL,826083,DELL_826083,16,16,15,tiingo
@@ -123,7 +123,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2015-07-07,FDO,34408,FDO_34408,23,23,23,finsaber
 2015-07-20,NE,1458891,NE_1458891,18,0,4,missing
 2015-07-27,DTV,1465112,DTV_1465112,23,0,23,missing
-2015-08-31,PLL,75829,PLL_75829,23,0,22,missing
+2015-08-31,PLL,75829,PLL_75829,23,23,22,tiingo
 2015-09-03,HSP,1274057,HSP_1274057,23,23,4,finsaber
 2015-10-08,JOY,801898,JOY_801898,19,19,19,finsaber
 2015-11-02,HCBK,921847,HCBK_921847,24,24,23,finsaber
@@ -144,7 +144,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2016-04-18,THC,70318,THC_70318,26,26,17,yahoo_split_unadjusted
 2016-04-25,GME,1326380,GME_1326380,26,26,26,yahoo_split_unadjusted
 2016-05-02,ADT,1546640,ADT_1546640,14,14,14,tiingo
-2016-05-12,SNDK,1000180,SNDK_1000180,26,0,26,missing
+2016-05-12,SNDK,1000180,SNDK_1000180,26,26,26,tiingo
 2016-05-18,TWC,1377013,TWC_1377013,26,26,26,finsaber
 2016-05-23,ARG,804212,ARG_804212,26,26,26,finsaber
 2016-05-31,CCE,1491675,CCE_1491675,26,22,23,finsaber
@@ -160,7 +160,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2016-12-02,LM,704051,LM_704051,28,25,7,finsaber
 2016-12-02,OI,812074,OI_812074,28,28,28,yahoo_split_unadjusted
 2017-01-05,STJ,203077,STJ_203077,29,29,28,finsaber
-2017-02-27,SE,1373835,SE_1373835,29,0,29,missing
+2017-02-27,SE,1373835,SE_1373835,29,29,29,tiingo
 2017-03-01,PBI,78814,PBI_78814,29,29,29,yahoo_split_unadjusted
 2017-03-02,ENDP,1100962,ENDP_1100962,8,0,0,finsaber
 2017-03-13,HAR,800459,HAR_800459,29,29,28,finsaber
@@ -190,14 +190,14 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2018-03-19,PDCO,891024,PDCO_891024,33,33,33,finsaber
 2018-03-19,SIG,832988,SIG_832988,10,10,10,yahoo_split_unadjusted
 2018-04-04,CSRA,1646383,CSRA_1646383,10,10,2,finsaber
-2018-05-31,WYND,1361658,WYN_1361658,34,0,34,missing
+2018-05-31,WYND,1361658,WYN_1361658,34,34,34,tiingo
 2018-06-05,NAVI,1593538,NAVI_1593538,16,16,0,yahoo_split_unadjusted
-2018-06-07,MON,1110783,MON_1110783,34,9,34,finsaber;missing
+2018-06-07,MON,1110783,MON_1110783,34,33,34,tiingo
 2018-06-15,TWX,1105705,TWX_1105705,34,34,34,finsaber
 2018-06-18,AYI,1144215,AYI_1144215,8,8,8,yahoo_split_unadjusted
 2018-06-18,RRC,315852,RRC_315852,34,34,34,yahoo_split_unadjusted
 2018-08-28,GGP,1496048,GGP_1496048,19,19,0,finsaber
-2018-09-12,XL,875159,XL_875159,35,10,0,finsaber;missing
+2018-09-12,XL,875159,XL_875159,35,35,0,tiingo
 2018-09-19,KORS,1530721,CPRI_1530721,19,19,19,finsaber;yahoo_split_unadjusted
 2018-10-01,ANDV,50104,ANDV_50104,36,36,35,finsaber
 2018-10-11,EVHC,1678531,EVHC_1678531,8,7,7,finsaber
@@ -221,7 +221,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2019-10-03,NKTR,906709,NKTR_906709,7,7,7,yahoo_split_unadjusted
 2019-11-21,CELG,816284,CELG_816284,40,40,40,finsaber
 2019-12-05,VIAB,1339947,VIAB_1339947,40,40,39,finsaber
-2019-12-09,STI,750556,STI_750556,40,0,40,missing
+2019-12-09,STI,750556,STI_750556,40,40,40,tiingo
 2019-12-23,AMG,1004434,AMG_1004434,21,21,21,yahoo_split_unadjusted
 2019-12-23,MAC,912242,MAC_912242,26,26,0,yahoo_split_unadjusted
 2019-12-23,TRIP,1526520,TRIP_1526520,32,31,32,yahoo_split_unadjusted
@@ -294,7 +294,7 @@ removal_date,ticker,cik,company_file,member_quarters_from_2009Q4,quarters_with_m
 2023-12-18,SEDG,1419612,SEDG_1419612,8,8,8,massive_day_aggs
 2023-12-18,SEE,1012100,SEE_1012100,56,56,56,finsaber;massive_day_aggs
 2024-02-01,CDAY,1725057,DAY_1725057,10,10,0,massive_day_aggs;tiingo
-2024-03-18,WHR,106640,WHR_106640,57,9,57,massive_day_aggs;yahoo_split_unadjusted
+2024-03-18,WHR,106640,WHR_106640,57,56,57,massive_day_aggs;tiingo
 2024-03-18,ZION,109380,ZION_109380,57,57,57,massive_day_aggs;yahoo_split_unadjusted
 2024-04-01,VFC,103379,VFC_103379,58,58,0,massive_day_aggs;yahoo_split_unadjusted
 2024-04-02,XRAY,818479,XRAY_818479,58,57,57,massive_day_aggs;yahoo_split_unadjusted
